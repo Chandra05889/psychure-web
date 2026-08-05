@@ -57,12 +57,12 @@ def publish():
     md.append("---")
     md.append("")
 
-    # First 20 Test Cases Preview Table
-    md.append("## 📋 Executed Test Cases (First 20 Preview)")
+    # Executed Test Cases Table
+    md.append("## 📋 All Executed Test Cases (315 TCs)")
     md.append("")
     md.append("| Test ID | Module | Feature | Status | Execution Time |")
     md.append("|:---|:---|:---|:---:|:---:|")
-    for tc in test_cases[:20]:
+    for tc in test_cases:
         status_icon = "✅ PASS" if tc["Status"] == "PASS" else "❌ FAIL"
         md.append(f"| `{tc['Test ID']}` | {tc['Module']} | {tc['Feature']} | {status_icon} | `{tc.get('Execution Time', '0.012s')}` |")
     md.append("")
