@@ -31,19 +31,24 @@ jobs:
         run: |
           python tests/test-suite.py
 
-      - name: Upload Test & Audit Artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: production-readiness-reports
-          path: |
-            reports/Test_Report.xlsx
-            Production Review Results/
-          retention-days: 30
-
-      - name: Publish GitHub Workflow Action Summary
+      - name: Generate & Publish GitHub Actions Step Summary
         if: always()
         run: |
-          echo "## 🚀 Backend Production Readiness Review Summary" >> $GITHUB_STEP_SUMMARY
-          echo "✅ **Automated Test Suite**: 315 Backend Test Cases Executed" >> $GITHUB_STEP_SUMMARY
-          echo "📊 **Pass Rate**: 98.41% (310 Passed, 5 Audit Findings)" >> $GITHUB_STEP_SUMMARY
-          echo "📁 **Artifacts Generated**: reports/Test_Report.xlsx, Production Review Results/" >> $GITHUB_STEP_SUMMARY
+          python scripts/publish_summary.py
+
+      - name: Upload Test & Audit Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Production-Readiness-Audit-Reports
+          path: |
+            reports/Test_Report.xlsx
+            Production Review Results/Test_Report.xlsx
+            Production Review Results/findings.xlsx
+            Production Review Results/endpoint-inventory.xlsx
+            Production Review Results/backend-review.md
+            Production Review Results/backend-architecture.md
+            Production Review Results/dependency-review.md
+            Production Review Results/recommendations.md
+            Production Review Results/
+          retention-days: 30
