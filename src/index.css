@@ -1,0 +1,95 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    @apply bg-gray-50 text-gray-800 antialiased;
+  }
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@layer utilities {
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .gradient-teal {
+    background: linear-gradient(135deg, #14b8a6 0%, #3b82f6 100%);
+  }
+  .gradient-blue {
+    background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+  }
+  .gradient-calm {
+    background: linear-gradient(135deg, #5eead4 0%, #a78bfa 100%);
+  }
+  .card-shadow {
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  .card-shadow-md {
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  }
+}
+
+/* Animations */
+@keyframes fadeInUp {
+  from { opacity:0; transform:translateY(12px); }
+  to   { opacity:1; transform:translateY(0);    }
+}
+@keyframes pulse-slow {
+  0%,100% { transform: scale(1); opacity:1; }
+  50%     { transform: scale(1.05); opacity:0.9; }
+}
+@keyframes breathe {
+  0%,100% { transform: scale(1) rotate(0deg); }
+  50%     { transform: scale(1.05) rotate(3deg); }
+}
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+
+.animate-fade-in-up  { animation: fadeInUp 0.4s ease both; }
+.animate-pulse-slow  { animation: pulse-slow 3s ease-in-out infinite; }
+.animate-breathe     { animation: breathe  3s ease-in-out infinite; }
+.animate-spin-slow   { animation: spin-slow 8s linear infinite; }
+.animate-shimmer {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes slideInFromBottom {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in   { animation: fadeIn 0.3s ease both; }
+.animate-in        { animation: fadeIn 0.2s ease both; }
+.fade-in           { animation: fadeIn 0.2s ease both; }
+.slide-in-from-bottom-10 { animation: slideInFromBottom 0.3s ease both; }
+
+/* Mobile app shell */
+@supports(padding: env(safe-area-inset-bottom)) {
+  .pb-safe-area {
+    padding-bottom: calc(env(safe-area-inset-bottom) + 1rem);
+  }
+}
