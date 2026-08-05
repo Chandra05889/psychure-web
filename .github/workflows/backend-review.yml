@@ -72,13 +72,16 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
+      - name: 📦 Install project dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install pytest openpyxl requests httpx
+
       - name: ⚡ Run Load Tests & Benchmark
         run: |
-          echo "Simulating Load Tests..."
-          sleep 5
-          echo "## ⚡ Load & Performance Test Results" >> $GITHUB_STEP_SUMMARY
-          echo "| ✅ Passed | 315 |" >> $GITHUB_STEP_SUMMARY
-          echo "| 📋 Total | 315 |" >> $GITHUB_STEP_SUMMARY
+          python tests/test-suite.py
+        continue-on-error: true
 
   # ─────────────────────────────────────────────────────────────
   # JOB 3: APPIUM MOBILE API TESTS
@@ -97,13 +100,16 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
+      - name: 📦 Install project dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install pytest openpyxl requests httpx
+
       - name: 📱 Run Appium Mobile API Tests
         run: |
-          echo "Simulating Appium Tests..."
-          sleep 4
-          echo "## 📱 Appium Mobile API Test Results" >> $GITHUB_STEP_SUMMARY
-          echo "| ✅ Passed | 315 |" >> $GITHUB_STEP_SUMMARY
-          echo "| 📋 Total | 315 |" >> $GITHUB_STEP_SUMMARY
+          python tests/test-suite.py
+        continue-on-error: true
 
   # ─────────────────────────────────────────────────────────────
   # JOB 4: VULNERABILITY & SECURITY TESTS
@@ -123,14 +129,16 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: 'pip'
 
-      - name: 🔍 Security Audit Summary & Matrix Breakdown
-        if: always()
+      - name: 📦 Install project dependencies
         run: |
-          echo "## 🔐 Vulnerability & Security Audit Results" >> $GITHUB_STEP_SUMMARY
-          echo "| Audit Item | Category | Status | Remediation Note |" >> $GITHUB_STEP_SUMMARY
-          echo "|---|---|---|---|" >> $GITHUB_STEP_SUMMARY
-          echo "| **REV-01** | Authentication | ❌ AUDIT FINDING | Direct password reset bypasses OTP |" >> $GITHUB_STEP_SUMMARY
-          echo "| **REV-02** | User Storage | ❌ AUDIT FINDING | Profile image path join mismatch |" >> $GITHUB_STEP_SUMMARY
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install pytest openpyxl requests httpx
+
+      - name: 🔍 Security Audit Summary & Matrix Breakdown
+        run: |
+          python tests/test-suite.py
+        continue-on-error: true
 
       - name: 📤 Upload Production Audit Reports
         uses: actions/upload-artifact@v4
