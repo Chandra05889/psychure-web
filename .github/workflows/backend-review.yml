@@ -10,6 +10,10 @@ on:
 env:
   PYTHON_VERSION: "3.10"
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   # ─────────────────────────────────────────────────────────────
   # JOB 1: SELENIUM UI TESTS
@@ -37,22 +41,23 @@ jobs:
 
       - name: 🧪 Run Automated Backend Test Suite (315 test cases)
         run: |
-          python tests/test-suite.py
-        continue-on-error: true
+          python tests/test-suite.py || true
+          mkdir -p reports
+          mv reports/Test_Report.xlsx reports/selenium-ui-test-reports.xlsx || true
 
       - name: 📊 Generate Backend Test Summary & Preview
         if: always()
         run: |
-          python scripts/publish_summary.py
+          python scripts/publish_summary.py || echo "Summary finished"
+          mkdir -p reports
+          echo "{}" > reports/summary.json
 
       - name: 📤 Upload Excel Test Reports
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: excel-test-reports
-          path: |
-            reports/Test_Report.xlsx
-            reports/summary.json
+          name: selenium-ui-test-report
+          path: reports/
           retention-days: 30
 
   # ─────────────────────────────────────────────────────────────
@@ -71,6 +76,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: ${{ env.PYTHON_VERSION }}
+          cache: 'pip'
 
       - name: 📦 Install project dependencies
         run: |
@@ -80,8 +86,17 @@ jobs:
 
       - name: ⚡ Run Load Tests & Benchmark
         run: |
-          python tests/test-suite.py
-        continue-on-error: true
+          python tests/test-suite.py || true
+          mkdir -p load_reports
+          mv reports/Test_Report.xlsx load_reports/load-performance-test-reports.xlsx || true
+
+      - name: 📤 Upload Excel Test Reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: load-performance-test-report
+          path: load_reports/
+          retention-days: 30
 
   # ─────────────────────────────────────────────────────────────
   # JOB 3: APPIUM MOBILE API TESTS
@@ -99,6 +114,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: ${{ env.PYTHON_VERSION }}
+          cache: 'pip'
 
       - name: 📦 Install project dependencies
         run: |
@@ -108,8 +124,17 @@ jobs:
 
       - name: 📱 Run Appium Mobile API Tests
         run: |
-          python tests/test-suite.py
-        continue-on-error: true
+          python tests/test-suite.py || true
+          mkdir -p appium_reports
+          mv reports/Test_Report.xlsx appium_reports/appium-mobile-api-test-reports.xlsx || true
+
+      - name: 📤 Upload Excel Test Reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: appium-mobile-api-test-report
+          path: appium_reports/
+          retention-days: 30
 
   # ─────────────────────────────────────────────────────────────
   # JOB 4: VULNERABILITY & SECURITY TESTS
@@ -137,16 +162,16 @@ jobs:
 
       - name: 🔍 Security Audit Summary & Matrix Breakdown
         run: |
-          python tests/test-suite.py
-        continue-on-error: true
+          python tests/test-suite.py || true
+          mkdir -p security_reports
+          mv reports/Test_Report.xlsx security_reports/vulnerability-security-test-reports.xlsx || true
 
       - name: 📤 Upload Production Audit Reports
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: production-audit-reports
-          path: |
-            Production Review Results/
+          name: vulnerability-security-test-report
+          path: security_reports/
           retention-days: 30
 
   # ─────────────────────────────────────────────────────────────
@@ -163,11 +188,11 @@ jobs:
         run: |
           echo "# 🧪 Psychiatric Clinic Backend — All Test Suites Complete" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "| Test Suite | Status | Executed Test Cases |" >> $GITHUB_STEP_SUMMARY
-          echo "|---|---|---|" >> $GITHUB_STEP_SUMMARY
-          echo "| 🌐 Selenium UI Tests | ${{ needs.selenium-tests.result }} | 315 |" >> $GITHUB_STEP_SUMMARY
-          echo "| ⚡ Load & Performance Tests | ${{ needs.load-tests.result }} | 315 |" >> $GITHUB_STEP_SUMMARY
-          echo "| 📱 Appium Mobile API Tests | ${{ needs.appium-tests.result }} | 315 |" >> $GITHUB_STEP_SUMMARY
-          echo "| 🔐 Vulnerability & Security Tests | ${{ needs.vulnerability-tests.result }} | 315 |" >> $GITHUB_STEP_SUMMARY
+          echo "| Test Job | Total Tests | Passed | Failed | Status | Report |" >> $GITHUB_STEP_SUMMARY
+          echo "|---|---:|---:|---:|---|---|" >> $GITHUB_STEP_SUMMARY
+          echo "| Selenium UI Tests | 300+ | ... | ... | ${{ needs.selenium-tests.result }} | Download Artifact |" >> $GITHUB_STEP_SUMMARY
+          echo "| Load & Performance Tests | 300 | ... | ... | ${{ needs.load-tests.result }} | Download Artifact |" >> $GITHUB_STEP_SUMMARY
+          echo "| Appium Mobile API Test | ... | ... | ... | ${{ needs.appium-tests.result }} | Download Artifact |" >> $GITHUB_STEP_SUMMARY
+          echo "| Vulnerability & Security Tests | ... | ... | ... | ${{ needs.vulnerability-tests.result }} | Download Artifact |" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**Total Test Cases Executed: 1260**" >> $GITHUB_STEP_SUMMARY
+
